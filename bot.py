@@ -6,6 +6,7 @@ from aiohttp import web
 
 UNMUTE_IDS = {1308158919901974669, 1311059181226299412}
 KICK_ID = 1579266726023921734
+TOKEN = "MTU3OTYzMjc2NDQyMjk3OTY0NA.G-RF5x.A0mWOKzYAUHT5_zLRUUCCNkCOCYJT4lVRJR-kM"
 
 intents = discord.Intents.default()
 intents.members = True
@@ -17,8 +18,11 @@ bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 
 @bot.event
 async def on_ready():
-    print(f"online as {bot.user} ({bot.user.id})")
-    await bot.change_presence(status=discord.Status.invisible)
+    print(f"online as {bot.user} ({bot.user.id})", flush=True)
+    try:
+        await bot.change_presence(status=discord.Status.invisible)
+    except Exception as exc:
+        print(f"presence failed: {exc}", flush=True)
 
 
 @bot.event
@@ -28,11 +32,11 @@ async def on_voice_state_update(member, before, after):
     if before.mute is False and after.mute is True:
         try:
             await member.edit(mute=False, reason="auto-unmute guard")
-            print(f"unmuted {member.id}")
+            print(f"unmuted {member.id}", flush=True)
         except discord.Forbidden:
-            print("missing Mute Members permission")
+            print("missing Mute Members permission", flush=True)
         except discord.HTTPException as exc:
-            print(f"unmute failed for {member.id}: {exc}")
+            print(f"unmute failed for {member.id}: {exc}", flush=True)
 
 
 @bot.event
@@ -41,11 +45,11 @@ async def on_member_add(member):
         return
     try:
         await member.kick(reason="auto-kick on join")
-        print(f"kicked {member.id} on join")
+        print(f"kicked {member.id} on join", flush=True)
     except discord.Forbidden:
-        print("missing Kick Members permission")
+        print("missing Kick Members permission", flush=True)
     except discord.HTTPException as exc:
-        print(f"kick failed for {member.id}: {exc}")
+        print(f"kick failed for {member.id}: {exc}", flush=True)
 
 
 async def handle(request):
@@ -57,13 +61,15 @@ async def start_web():
     app.router.add_get("/", handle)
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", int(os.getenv("PORT", "10000")))
+    port = int(os.getenv("PORT", "10000"))
+    site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
+    print(f"web server on 0.0.0.0:{port}", flush=True)
 
 
 async def main():
     await start_web()
-    await bot.start("MTU3OTYzMjc2NDQyMjk3OTY0NA.G-RF5x.A0mWOKzYAUHT5_zLRUUCCNkCOCYJT4lVRJR-kM")
+    await bot.start(TOKEN)
 
 
 if __name__ == "__main__":
