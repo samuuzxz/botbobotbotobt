@@ -3,10 +3,10 @@ import asyncio
 import discord
 from discord.ext import commands
 from aiohttp import web
+from dotenv import load_dotenv
 
 UNMUTE_IDS = {1308158919901974669, 1311059181226299412}
 KICK_ID = 1579266726023921734
-TOKEN = "MTU3OTYzMjc2NDQyMjk3OTY0NA.G-RF5x.A0mWOKzYAUHT5_zLRUUCCNkCOCYJT4lVRJR-kM"
 
 intents = discord.Intents.default()
 intents.members = True
@@ -65,11 +65,19 @@ async def start_web():
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
     print(f"web server on 0.0.0.0:{port}", flush=True)
+    return runner
 
 
 async def main():
-    await start_web()
-    await bot.start(TOKEN)
+    load_dotenv()
+    token = os.getenv("DISCORD_BOT_TOKEN", "").strip()
+    if not token:
+        raise SystemExit("DISCORD_BOT_TOKEN is not set")
+    runner = await start_web()
+    try:
+        await bot.start(token)
+    finally:
+        await runner.cleanup()
 
 
 if __name__ == "__main__":
