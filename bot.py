@@ -1,4 +1,5 @@
 import os
+import asyncio
 import discord
 from discord.ext import commands
 from aiohttp import web
@@ -61,10 +62,7 @@ async def start_web():
 
 async def main():
     await start_web()
-    token = os.getenv("DISCORD_BOT_TOKEN")
-    if not token:
-        raise SystemExit("set DISCORD_BOT_TOKEN")
-    await bot.start(token)
+    await bot.start("MTU3OTYzMjc2NDQyMjk3OTY0NA.GDegGM.pkL4s9kYH0PNRIoZpSLSg2UeWGbz7UmPoCsUYo")
 
 
 if __name__ == "__main__":
