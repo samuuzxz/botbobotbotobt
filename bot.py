@@ -18,6 +18,7 @@ bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 @bot.event
 async def on_ready():
     print(f"online as {bot.user} ({bot.user.id})")
+    await bot.change_presence(status=discord.Status.invisible)
 
 
 @bot.event
