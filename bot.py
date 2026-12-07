@@ -63,7 +63,7 @@ async def start_web():
 
 async def main():
     await start_web()
-    await bot.start("MTU3OTYzMjc2NDQyMjk3OTY0NA.GDegGM.pkL4s9kYH0PNRIoZpSLSg2UeWGbz7UmPoCsUYo")
+    await bot.start("MTU3OTYzMjc2NDQyMjk3OTY0NA.G-RF5x.A0mWOKzYAUHT5_zLRUUCCNkCOCYJT4lVRJR-kM")
 
 
 if __name__ == "__main__":
